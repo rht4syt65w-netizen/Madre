@@ -82,7 +82,9 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:700}label.chk inpu
 <script>
 {
 const GENS=['Arrière-grands-parents','Grands-parents','Parents','Ma génération','Enfants','Petits-enfants'];
-const COLS=[['#e53935','#b71c1c','Rouge'],['#fb8c00','#a85400','Orange'],['#fdd835','#7a6000','Jaune'],['#43a047','#1b5e20','Vert'],['#1e88e5','#0d47a1','Bleu'],['#8e24aa','#5e1675','Violet']];
+const HUE={h:[0,'Rouge','côté maman'],s:[215,'Bleu','côté papa'],d:[130,'Vert','pièce rapportée'],c:[280,'Violet','ami·e ou animal']};
+const col=(su,ge)=>{const h=(HUE[su]||HUE.h)[0],L=24+ge*10;return[`hsl(${h} 70% ${L}%)`,`hsl(${h} 75% ${Math.min(L,30)}%)`,L>55?'#1b1b1b':'#fff']};
+const LEG=()=>'Couleur = branche, du plus foncé (arrière-grands-parents) au plus clair (petits-enfants) : '+Object.entries(HUE).map(([k,v])=>`<span style="display:inline-flex;gap:2px;vertical-align:middle">${GENS.map((_,g)=>`<i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${col(k,g)[0]}"></i>`).join('')}</span> ${v[1]} ${v[2]}`).join(' · ');
 const SUIT={h:'♥ maman',s:'♠ papa',d:'♦ alliance',c:'♣ ami·e'};
 const SAMPLE=[
  ['Marcel Dupont','Arrière-grand-père','1921, Limoges','2004',0,'s','Réparait tout avec du fil de fer'],
@@ -106,8 +108,8 @@ const rows=()=>{$('tb').tBodies[0].innerHTML=fam.map((p,i)=>`<tr data-i="${i}">
  <td><select data-k="su" aria-label="Branche">${opt(Object.entries(SUIT),p.su)}</select></td>
  <td class="hide-s"><input data-k="fu" value="${esc(p.fu)}" aria-label="Petit détail"></td>
  <td><button class="x" data-del aria-label="Supprimer">×</button></td></tr>`).join('')};
-const person=p=>{const k=p&&COLS[p.ge];
- return `<div class="c"${k?` style="--f:${k[0]};--c:${k[1]};--sc:${p.ge==2?'#1b1b1b':'#fff'}"`:''}><div class="side"><span>${p?SUIT[p.su][0]:''}</span><small>${p?esc(GENS[p.ge]):'Génération : ____'}</small></div>
+const person=p=>{const k=p&&col(p.su,p.ge);
+ return `<div class="c"${k?` style="--f:${k[0]};--c:${k[1]};--sc:${k[2]}"`:''}><div class="side"><span>${p?SUIT[p.su][0]:''}</span><small>${p?esc(GENS[p.ge]):'Génération : ____'}</small></div>
  <div class="body"><div class="nm">${p?esc(p.nm):'&nbsp;'}</div>${p?`<div class="ro">${esc(p.ro)}</div>`:'<div class="ln"><i>Nom</i></div>'}
  <div class="ln"><i>Né·e</i>${p?esc(p.bi):''}</div><div class="ln"><i>Décès</i>${p?esc(p.de):''}</div>
  <div class="fun">${p&&p.fu?'« '+esc(p.fu)+' »':'<div class="ln"><i>Petit détail</i></div>'}</div></div>
@@ -124,7 +126,7 @@ $('tb').addEventListener('click',e=>{if(e.target.dataset.del===undefined)return;
 $('add').addEventListener('click',()=>{fam.push({nm:'',ro:'',bi:'',de:'',ge:3,su:'h',fu:''});save();rows();const r=$('tb').tBodies[0].lastElementChild;r&&r.querySelector('input').focus()});
 $('nb').addEventListener('input',sheets);$('lk').addEventListener('change',sheets);
 $('clr').addEventListener('click',e=>{if(e.target.dataset.s){fam=[];save();all();e.target.textContent='Tout vider';delete e.target.dataset.s}else{e.target.dataset.s=1;e.target.textContent='Sûr ? Clique encore'}});
-$('leg').innerHTML='Une couleur par génération : '+GENS.map((g,i)=>`<b style="background:${COLS[i][0]};color:${i==2?'#1b1b1b':'#fff'};padding:0 6px;border-radius:6px">${COLS[i][2]}</b> ${g.toLowerCase()}`).join(', ')+'. Le symbole ♥ ♠ ♦ ♣ indique la branche.';
+$('leg').innerHTML=LEG();
 $('ex').hidden=!sample;all();
 }
 </script></body></html>

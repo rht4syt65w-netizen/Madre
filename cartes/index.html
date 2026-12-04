@@ -95,7 +95,9 @@ button.del{background:var(--red);color:#fff}
 <script>
 {
 const GENS=['Arrière-grands-parents','Grands-parents','Parents, oncles et tantes','Ma génération','Enfants','Petits-enfants'];
-const COLS=[['#e53935','#b71c1c','Rouge'],['#fb8c00','#a85400','Orange'],['#fdd835','#7a6000','Jaune'],['#43a047','#1b5e20','Vert'],['#1e88e5','#0d47a1','Bleu'],['#8e24aa','#5e1675','Violet']];
+const HUE={h:[0,'Rouge','côté maman'],s:[215,'Bleu','côté papa'],d:[130,'Vert','pièce rapportée'],c:[280,'Violet','ami·e ou animal']};
+const col=(su,ge)=>{const h=(HUE[su]||HUE.h)[0],L=24+ge*10;return[`hsl(${h} 70% ${L}%)`,`hsl(${h} 75% ${Math.min(L,30)}%)`,L>55?'#1b1b1b':'#fff']};
+const LEG=()=>'Couleur = branche, du plus foncé (arrière-grands-parents) au plus clair (petits-enfants) : '+Object.entries(HUE).map(([k,v])=>`<span style="display:inline-flex;gap:2px;vertical-align:middle">${GENS.map((_,g)=>`<i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${col(k,g)[0]}"></i>`).join('')}</span> ${v[1]} ${v[2]}`).join(' · ');
 const SUIT={h:'♥',s:'♠',d:'♦',c:'♣'};
 const STATS=['Câlins','Râlerie','Cuisine','Mauvaise foi'];
 const SAMPLE=[
@@ -115,7 +117,7 @@ const save=()=>{try{localStorage.setItem('jeuFamille',JSON.stringify(deck))}catc
 $('ge').innerHTML=GENS.map((g,i)=>`<option value="${i}"${i==3?' selected':''}>${g}</option>`).join('');
 $('st').innerHTML=STATS.map((s,i)=>`<label>${s} <input type="range" min="0" max="5" value="3" id="s${i}"></label>`).join('');
 const pips=n=>'●'.repeat(n)+'○'.repeat(5-n);
-const card=(c,i)=>{const k=COLS[c.ge]||COLS[3],r='';
+const card=(c,i)=>{const k=col(c.su,c.ge),r='';
  return `<div class="card" style="--c:${k[1]};--f:${k[0]}" tabindex="0" data-i="${i}" role="button" aria-label="Carte de ${esc(c.nm)}">
  <div class="idx tl">${r}<small>${SUIT[c.su]}</small></div><div class="idx br">${r}<small>${SUIT[c.su]}</small></div>
  <div class="role">${esc((c.ro||GENS[c.ge]).toUpperCase())}</div>
@@ -138,7 +140,7 @@ $('dl').addEventListener('click',()=>{if(cur<0)return;deck.splice(cur,1);save();
 $('clr').addEventListener('click',e=>{if(e.target.dataset.sure){deck=[];save();tree();fill(-1);e.target.textContent="Vider l'arbre";delete e.target.dataset.sure;$('ex').hidden=true}else{e.target.dataset.sure=1;e.target.textContent='Sûr ? Clique encore pour tout effacer'}});
 const pick=e=>{const c=e.target.closest('#tree .card');if(c){fill(+c.dataset.i);$('f').scrollIntoView({behavior:'smooth',block:'start'})}};
 $('tree').addEventListener('click',pick);$('tree').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}});
-$('leg').innerHTML='Une couleur par génération : '+GENS.map((g,i)=>`<b style="background:${COLS[i][0]};color:${i==2?'#1b1b1b':'#fff'};padding:0 6px;border-radius:6px">${COLS[i][2]}</b> ${g.toLowerCase()}`).join(', ')+'.';
+$('leg').innerHTML=LEG();
 $('ex').hidden=!isSample;tree();fill(-1);
 }
 </script></body></html>
