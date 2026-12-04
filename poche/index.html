@@ -35,8 +35,8 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:700}label.chk inpu
 .sheets{display:grid;gap:24px;margin-top:16px;overflow-x:auto}
 .sheet{width:210mm;min-height:297mm;background:#fff;padding:10mm 15mm;display:grid;grid-template-columns:repeat(2,85mm);grid-auto-rows:54mm;gap:0;align-content:start;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .c{width:85mm;height:54mm;border:1px dashed #9a9a9a;background:var(--card);color:var(--cink);position:relative;font-size:9pt;line-height:1.25;display:grid;grid-template-columns:13mm 1fr;overflow:hidden}
-.c.r{--c:var(--red)}.c{--c:#1b1b1b}
-.side{background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;font:400 15pt 'Alfa Slab One',serif}
+.c{--c:#1b1b1b}
+.side{background:var(--f,var(--c));color:var(--sc,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;font:400 15pt 'Alfa Slab One',serif}
 .side small{font:800 6pt Nunito;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em}
 .body{padding:4mm 6mm 3mm 4mm;display:flex;flex-direction:column}
 .nm{font:400 13pt/1.1 'Alfa Slab One',serif;overflow-wrap:anywhere}
@@ -66,6 +66,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:700}label.chk inpu
     <div><b>4. Assemble</b>Onglet ▲ vers les parents, ▼ vers les enfants. Pose une carte <b style="display:inline;font:inherit;color:#ffb3bf">♥ Union</b> entre deux conjoints et une carte <b style="display:inline;font:inherit;color:#ffb3bf">↓ Enfants</b> en dessous.</div>
   </div>
   <h2>La famille</h2>
+  <p class="lead" id="leg"></p>
   <div class="scroll"><table id="tb"><thead><tr><th>Prénom Nom</th><th>Rôle</th><th class="hide-s">Naissance (date, lieu)</th><th class="hide-s">Décès</th><th>Génération</th><th>Branche</th><th class="hide-s">Petit détail</th><th></th></tr></thead><tbody></tbody></table></div>
   <div class="btns">
     <button id="add">Ajouter une personne</button>
@@ -81,7 +82,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:700}label.chk inpu
 <script>
 {
 const GENS=['Arrière-grands-parents','Grands-parents','Parents','Ma génération','Enfants','Petits-enfants'];
-const RANK=['A','R','D','V','10','7'];
+const COLS=[['#e53935','#b71c1c','Rouge'],['#fb8c00','#a85400','Orange'],['#fdd835','#7a6000','Jaune'],['#43a047','#1b5e20','Vert'],['#1e88e5','#0d47a1','Bleu'],['#8e24aa','#5e1675','Violet']];
 const SUIT={h:'♥ maman',s:'♠ papa',d:'♦ alliance',c:'♣ ami·e'};
 const SAMPLE=[
  ['Marcel Dupont','Arrière-grand-père','1921, Limoges','2004',0,'s','Réparait tout avec du fil de fer'],
@@ -105,8 +106,8 @@ const rows=()=>{$('tb').tBodies[0].innerHTML=fam.map((p,i)=>`<tr data-i="${i}">
  <td><select data-k="su" aria-label="Branche">${opt(Object.entries(SUIT),p.su)}</select></td>
  <td class="hide-s"><input data-k="fu" value="${esc(p.fu)}" aria-label="Petit détail"></td>
  <td><button class="x" data-del aria-label="Supprimer">×</button></td></tr>`).join('')};
-const person=p=>{const red=p&&(p.su=='h'||p.su=='d');
- return `<div class="c${red?' r':''}"><div class="side">${p?RANK[p.ge]:''}<span>${p?SUIT[p.su][0]:''}</span><small>${p?esc(GENS[p.ge]):'Génération : ____'}</small></div>
+const person=p=>{const k=p&&COLS[p.ge];
+ return `<div class="c"${k?` style="--f:${k[0]};--c:${k[1]};--sc:${p.ge==2?'#1b1b1b':'#fff'}"`:''}><div class="side"><span>${p?SUIT[p.su][0]:''}</span><small>${p?esc(GENS[p.ge]):'Génération : ____'}</small></div>
  <div class="body"><div class="nm">${p?esc(p.nm):'&nbsp;'}</div>${p?`<div class="ro">${esc(p.ro)}</div>`:'<div class="ln"><i>Nom</i></div>'}
  <div class="ln"><i>Né·e</i>${p?esc(p.bi):''}</div><div class="ln"><i>Décès</i>${p?esc(p.de):''}</div>
  <div class="fun">${p&&p.fu?'« '+esc(p.fu)+' »':'<div class="ln"><i>Petit détail</i></div>'}</div></div>
@@ -123,6 +124,7 @@ $('tb').addEventListener('click',e=>{if(e.target.dataset.del===undefined)return;
 $('add').addEventListener('click',()=>{fam.push({nm:'',ro:'',bi:'',de:'',ge:3,su:'h',fu:''});save();rows();const r=$('tb').tBodies[0].lastElementChild;r&&r.querySelector('input').focus()});
 $('nb').addEventListener('input',sheets);$('lk').addEventListener('change',sheets);
 $('clr').addEventListener('click',e=>{if(e.target.dataset.s){fam=[];save();all();e.target.textContent='Tout vider';delete e.target.dataset.s}else{e.target.dataset.s=1;e.target.textContent='Sûr ? Clique encore'}});
+$('leg').innerHTML='Une couleur par génération : '+GENS.map((g,i)=>`<b style="background:${COLS[i][0]};color:${i==2?'#1b1b1b':'#fff'};padding:0 6px;border-radius:6px">${COLS[i][2]}</b> ${g.toLowerCase()}`).join(', ')+'. Le symbole ♥ ♠ ♦ ♣ indique la branche.';
 $('ex').hidden=!sample;all();
 }
 </script></body></html>

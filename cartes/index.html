@@ -32,12 +32,12 @@ button.del{background:var(--red);color:#fff}
 /* La carte */
 .card{--c:var(--cink);width:250px;aspect-ratio:5/7.4;background:var(--card);color:var(--cink);border-radius:14px;position:relative;padding:14px;box-shadow:0 2px 0 #d9cfb8,0 10px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;cursor:pointer;transition:transform .2s}
 .card.r{--c:var(--red)}
-.card::before{content:"";position:absolute;inset:7px;border:2px solid var(--c);border-radius:9px;opacity:.55;pointer-events:none}
+.card::before{content:"";position:absolute;inset:6px;border:4px solid var(--f,var(--c));border-radius:9px;pointer-events:none}
 .idx{position:absolute;font:400 20px/1 'Alfa Slab One',serif;color:var(--c);text-align:center;width:28px}
-.idx small{display:block;font-size:18px}
+.idx small{display:block;font-size:22px}
 .idx.tl{top:12px;left:10px}.idx.br{bottom:12px;right:10px;transform:rotate(180deg)}
 .role{text-align:center;font:800 11px/1 Nunito;letter-spacing:.06em;color:var(--c);margin:6px 30px 0}
-.por{margin:8px auto 6px;width:56%;aspect-ratio:1;border-radius:50%;border:3px solid var(--c);background:radial-gradient(circle at 35% 30%,#fff,#f0e3c4);display:grid;place-items:center;overflow:hidden;font:400 40px 'Alfa Slab One',serif;color:var(--c)}
+.por{margin:8px auto 6px;width:56%;aspect-ratio:1;border-radius:50%;border:4px solid var(--f,var(--c));background:radial-gradient(circle at 35% 30%,#fff,#f0e3c4);display:grid;place-items:center;overflow:hidden;font:400 40px 'Alfa Slab One',serif;color:var(--c)}
 .por img{width:100%;height:100%;object-fit:cover}
 .nm{text-align:center;font:400 19px/1.1 'Alfa Slab One',serif;margin:2px 24px 0;overflow-wrap:anywhere}
 .sn{text-align:center;font-style:italic;font-size:13px;color:#555;min-height:18px}
@@ -67,6 +67,7 @@ button.del{background:var(--red);color:#fff}
   <h1>Le Jeu de la Famille</h1>
   <p class="lead">Chaque proche devient une carte à jouer : un super-pouvoir, une phrase culte, des points de Câlins et de Mauvaise foi. Les cartes se rangent toutes seules par générations pour former l'arbre.</p>
   <div class="legend"><span class="leg-r"><b>♥</b> côté maman</span><span><b>♠</b> côté papa</span><span class="leg-r"><b>♦</b> pièce rapportée</span><span><b>♣</b> ami·e de la famille ou animal</span></div>
+  <p class="lead" id="leg"></p>
   <div class="atelier">
     <form id="f" class="no-print">
       <label>Prénom<input id="nm" required maxlength="30"></label>
@@ -94,7 +95,7 @@ button.del{background:var(--red);color:#fff}
 <script>
 {
 const GENS=['Arrière-grands-parents','Grands-parents','Parents, oncles et tantes','Ma génération','Enfants','Petits-enfants'];
-const RANK=['A','R','D','V','10','7'];
+const COLS=[['#e53935','#b71c1c','Rouge'],['#fb8c00','#a85400','Orange'],['#fdd835','#7a6000','Jaune'],['#43a047','#1b5e20','Vert'],['#1e88e5','#0d47a1','Bleu'],['#8e24aa','#5e1675','Violet']];
 const SUIT={h:'♥',s:'♠',d:'♦',c:'♣'};
 const STATS=['Câlins','Râlerie','Cuisine','Mauvaise foi'];
 const SAMPLE=[
@@ -114,8 +115,8 @@ const save=()=>{try{localStorage.setItem('jeuFamille',JSON.stringify(deck))}catc
 $('ge').innerHTML=GENS.map((g,i)=>`<option value="${i}"${i==3?' selected':''}>${g}</option>`).join('');
 $('st').innerHTML=STATS.map((s,i)=>`<label>${s} <input type="range" min="0" max="5" value="3" id="s${i}"></label>`).join('');
 const pips=n=>'●'.repeat(n)+'○'.repeat(5-n);
-const card=(c,i)=>{const red=c.su=='h'||c.su=='d',r=RANK[c.ge]||'';
- return `<div class="card${red?' r':''}" tabindex="0" data-i="${i}" role="button" aria-label="Carte de ${esc(c.nm)}">
+const card=(c,i)=>{const k=COLS[c.ge]||COLS[3],r='';
+ return `<div class="card" style="--c:${k[1]};--f:${k[0]}" tabindex="0" data-i="${i}" role="button" aria-label="Carte de ${esc(c.nm)}">
  <div class="idx tl">${r}<small>${SUIT[c.su]}</small></div><div class="idx br">${r}<small>${SUIT[c.su]}</small></div>
  <div class="role">${esc((c.ro||GENS[c.ge]).toUpperCase())}</div>
  <div class="por">${c.img?`<img src="${esc(c.img)}" alt="">`:esc((c.nm||'?')[0].toUpperCase())}</div>
@@ -137,6 +138,7 @@ $('dl').addEventListener('click',()=>{if(cur<0)return;deck.splice(cur,1);save();
 $('clr').addEventListener('click',e=>{if(e.target.dataset.sure){deck=[];save();tree();fill(-1);e.target.textContent="Vider l'arbre";delete e.target.dataset.sure;$('ex').hidden=true}else{e.target.dataset.sure=1;e.target.textContent='Sûr ? Clique encore pour tout effacer'}});
 const pick=e=>{const c=e.target.closest('#tree .card');if(c){fill(+c.dataset.i);$('f').scrollIntoView({behavior:'smooth',block:'start'})}};
 $('tree').addEventListener('click',pick);$('tree').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}});
+$('leg').innerHTML='Une couleur par génération : '+GENS.map((g,i)=>`<b style="background:${COLS[i][0]};color:${i==2?'#1b1b1b':'#fff'};padding:0 6px;border-radius:6px">${COLS[i][2]}</b> ${g.toLowerCase()}`).join(', ')+'.';
 $('ex').hidden=!isSample;tree();fill(-1);
 }
 </script></body></html>
