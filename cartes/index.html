@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Jeu de la Famille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, un peu décalé, comme une partie de cartes au repas de famille
+   IDEA: un vrai jeu de cartes à jouer : chaque proche est une carte, chaque branche une couleur (♥ ♠ ♦ ♣)
+   PICTURE: la carte en cours d'édition, grande, puis l'arbre posé comme une réussite sur le tapis
+   COLOUR and TYPE: tapis vert feutre, cartes ivoire, rouge carte, noir, or ; Alfa Slab One + Nunito
+   LAYOUT: atelier (formulaire + carte) en haut, puis l'arbre par générations en rangées de cartes */
+:root{color-scheme:light dark;--bg:light-dark(#1d5a40,#0f2e21);--felt2:light-dark(#174a35,#0a2219);--ink:#fff;--card:#fffaf0;--cink:#1b1b1b;--red:#c8102e;--gold:#e0b53f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}body{margin:0;background:radial-gradient(ellipse at 30% 0,var(--bg),var(--felt2) 900px) var(--felt2);min-height:100vh;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font:400 clamp(32px,6vw,52px)/1.05 'Alfa Slab One',serif;margin:0 0 6px;text-wrap:balance}
+h2{font:400 28px/1.1 'Alfa Slab One',serif;margin:0 0 4px}
+.lead{max-width:62ch;opacity:.9;margin:0}
+.atelier{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:start;margin-top:24px}
+form{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.full{grid-column:1/-1}
+input,select,textarea{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #ffffff40;background:#fffaf0;color:#1b1b1b;min-height:44px;width:100%}
+textarea{min-height:60px;resize:vertical}
+input[type=range]{padding:0;background:none;border:0;accent-color:var(--gold)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;background:var(--gold);color:#1b1b1b}
+button.ghost{background:transparent;color:#fff;border:1px solid #ffffff80}
+button.del{background:var(--red);color:#fff}
+/* La carte */
+.card{--c:var(--cink);width:250px;aspect-ratio:5/7.4;background:var(--card);color:var(--cink);border-radius:14px;position:relative;padding:14px;box-shadow:0 2px 0 #d9cfb8,0 10px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;cursor:pointer;transition:transform .2s}
+.card.r{--c:var(--red)}
+.card::before{content:"";position:absolute;inset:7px;border:2px solid var(--c);border-radius:9px;opacity:.55;pointer-events:none}
+.idx{position:absolute;font:400 20px/1 'Alfa Slab One',serif;color:var(--c);text-align:center;width:28px}
+.idx small{display:block;font-size:18px}
+.idx.tl{top:12px;left:10px}.idx.br{bottom:12px;right:10px;transform:rotate(180deg)}
+.role{text-align:center;font:800 11px/1 Nunito;letter-spacing:.06em;color:var(--c);margin:6px 30px 0}
+.por{margin:8px auto 6px;width:56%;aspect-ratio:1;border-radius:50%;border:3px solid var(--c);background:radial-gradient(circle at 35% 30%,#fff,#f0e3c4);display:grid;place-items:center;overflow:hidden;font:400 40px 'Alfa Slab One',serif;color:var(--c)}
+.por img{width:100%;height:100%;object-fit:cover}
+.nm{text-align:center;font:400 19px/1.1 'Alfa Slab One',serif;margin:2px 24px 0;overflow-wrap:anywhere}
+.sn{text-align:center;font-style:italic;font-size:13px;color:#555;min-height:18px}
+.pow{font-size:12px;line-height:1.3;margin:6px 6px 0;padding:6px 8px;border-radius:8px;background:#f3ead4}
+.pow b{color:var(--c)}
+.pips{margin:6px 8px 0;font-size:11px;display:grid;grid-template-columns:auto 1fr;gap:1px 8px;line-height:1.35}
+.pips span:nth-child(even){color:var(--c);letter-spacing:1px}
+.big .card{width:min(290px,80vw)}
+/* L'arbre */
+.gen{margin-top:26px}
+.gen h3{font:800 15px Nunito;margin:0 0 10px;opacity:.85;border-bottom:1px dashed #ffffff50;padding-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.row .card{width:190px;padding:10px}
+.row .por{font-size:30px}.row .nm{font-size:15px}.row .pow{font-size:11px}
+.row .card:hover{transform:translateY(-6px) rotate(-1.5deg)}
+.empty{opacity:.6;font-style:italic}
+.note{font-size:13px;opacity:.8;margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-weight:700}
+.legend span b{font-size:20px;vertical-align:-2px}
+.leg-r{color:#ffb3bf}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+@media(max-width:760px){.atelier{grid-template-columns:1fr}.big{order:-1;justify-self:center}}
+@media(max-width:480px){form{grid-template-columns:1fr}.row .card{width:calc(50% - 8px)}}
+@media print{body{background:#fff}.no-print,form{display:none!important}.atelier{display:block}.row .card{width:63mm;break-inside:avoid;box-shadow:none;border:1px solid #ccc}.gen h3{color:#000}}
+</style></head><body>
+<div class="band">
+  <h1>Le Jeu de la Famille</h1>
+  <p class="lead">Chaque proche devient une carte à jouer : un super-pouvoir, une phrase culte, des points de Câlins et de Mauvaise foi. Les cartes se rangent toutes seules par générations pour former l'arbre.</p>
+  <div class="legend"><span class="leg-r"><b>♥</b> côté maman</span><span><b>♠</b> côté papa</span><span class="leg-r"><b>♦</b> pièce rapportée</span><span><b>♣</b> ami·e de la famille ou animal</span></div>
+  <div class="atelier">
+    <form id="f" class="no-print">
+      <label>Prénom<input id="nm" required maxlength="30"></label>
+      <label>Surnom<input id="sn" maxlength="30" placeholder="Tata Gâteau"></label>
+      <label>Rôle dans la famille<input id="ro" maxlength="28" placeholder="Grand-mère"></label>
+      <label>Années<input id="yr" maxlength="15" placeholder="1938 – 2019"></label>
+      <label>Génération<select id="ge"></select></label>
+      <label>Branche<select id="su"><option value="h">♥ côté maman</option><option value="s">♠ côté papa</option><option value="d">♦ pièce rapportée</option><option value="c">♣ ami·e ou animal</option></select></label>
+      <label class="full">Super-pouvoir<input id="pw" maxlength="70" placeholder="Retrouve n'importe quel objet perdu en 3 secondes"></label>
+      <label class="full">Phrase culte<input id="ph" maxlength="70" placeholder="« Tu as mangé au moins ? »"></label>
+      <label class="full">Photo (facultatif)<input id="pi" type="file" accept="image/*"></label>
+      <div class="full stats" id="st"></div>
+      <div class="full btns"><button type="submit" id="ok">Ajouter la carte</button><button type="button" class="ghost" id="nw">Nouvelle carte</button><button type="button" class="del" id="dl" hidden>Supprimer</button></div>
+    </form>
+    <div class="big no-print" id="pv"></div>
+  </div>
+</div>
+<div class="band" style="padding-top:0">
+  <h2>L'arbre</h2>
+  <p class="lead no-print">Clique sur une carte pour la modifier. Pour imprimer : Ctrl+P (ou Cmd+P sur Mac) depuis la page ouverte en plein écran.</p>
+  <div id="tree"></div>
+  <p class="note no-print" id="ex">Famille d'exemple, à remplacer par la tienne.</p>
+  <div class="btns no-print" style="margin-top:14px"><button type="button" class="ghost" id="clr">Vider l'arbre</button></div>
+</div>
+<script>
+{
+const GENS=['Arrière-grands-parents','Grands-parents','Parents, oncles et tantes','Ma génération','Enfants','Petits-enfants'];
+const RANK=['A','R','D','V','10','7'];
+const SUIT={h:'♥',s:'♠',d:'♦',c:'♣'};
+const STATS=['Câlins','Râlerie','Cuisine','Mauvaise foi'];
+const SAMPLE=[
+ {nm:'Marcel',sn:'Pépé Bricole',ro:'Arrière-grand-père',yr:'1921 – 2004',ge:0,su:'s',pw:'Répare tout avec du fil de fer',ph:'« De mon temps… »',st:[2,4,1,5]},
+ {nm:'Jeanne',sn:'Mamie Confiture',ro:'Grand-mère',yr:'1944',ge:1,su:'h',pw:'Sent qu\'on a faim à 30 km',ph:'« Tu as mangé au moins ? »',st:[5,1,5,2]},
+ {nm:'Robert',sn:'Papi Pétanque',ro:'Grand-père',yr:'1941',ge:1,su:'h',pw:'Gagne toujours au tiercé (dit-il)',ph:'« On mesure ! »',st:[3,3,2,5]},
+ {nm:'Sylvie',sn:'Tata Paillettes',ro:'Tante',yr:'1968',ge:2,su:'h',pw:'Transforme tout repas en karaoké',ph:'« Allez, une dernière ! »',st:[5,2,3,3]},
+ {nm:'Karim',sn:'Le gendre préféré',ro:'Oncle par alliance',yr:'1970',ge:2,su:'d',pw:'Désamorce toute dispute avec un dessert',ph:'« Qui veut du café ? »',st:[4,1,4,1]},
+ {nm:'Léa',sn:'La Rebelle',ro:'Cousine',yr:'1995',ge:3,su:'h',pw:'Connaît tous les secrets de famille',ph:'« Je dis rien, mais… »',st:[3,4,2,4]},
+ {nm:'Biscotte',sn:'Le vrai chef',ro:'Le chat',yr:'2019',ge:3,su:'c',pw:'S\'assoit toujours sur la carte en cours',ph:'« Miaou. »',st:[2,5,0,5]}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let deck,cur=-1,photo='';
+try{deck=JSON.parse(localStorage.getItem('jeuFamille'))}catch(e){}
+const isSample=!deck;if(!deck)deck=SAMPLE.map(x=>({...x}));
+const save=()=>{try{localStorage.setItem('jeuFamille',JSON.stringify(deck))}catch(e){$('ex').textContent="Attention : la mémoire du navigateur est pleine (photos trop lourdes ?). Les dernières cartes risquent de ne pas être gardées."}};
+$('ge').innerHTML=GENS.map((g,i)=>`<option value="${i}"${i==3?' selected':''}>${g}</option>`).join('');
+$('st').innerHTML=STATS.map((s,i)=>`<label>${s} <input type="range" min="0" max="5" value="3" id="s${i}"></label>`).join('');
+const pips=n=>'●'.repeat(n)+'○'.repeat(5-n);
+const card=(c,i)=>{const red=c.su=='h'||c.su=='d',r=RANK[c.ge]||'';
+ return `<div class="card${red?' r':''}" tabindex="0" data-i="${i}" role="button" aria-label="Carte de ${esc(c.nm)}">
+ <div class="idx tl">${r}<small>${SUIT[c.su]}</small></div><div class="idx br">${r}<small>${SUIT[c.su]}</small></div>
+ <div class="role">${esc((c.ro||GENS[c.ge]).toUpperCase())}</div>
+ <div class="por">${c.img?`<img src="${esc(c.img)}" alt="">`:esc((c.nm||'?')[0].toUpperCase())}</div>
+ <div class="nm">${esc(c.nm||'Prénom')}</div><div class="sn">${esc(c.sn)}${c.yr?` · ${esc(c.yr)}`:''}</div>
+ ${c.pw?`<div class="pow"><b>Pouvoir :</b> ${esc(c.pw)}</div>`:''}${c.ph?`<div class="pow"><b>Dit souvent :</b> ${esc(c.ph)}</div>`:''}
+ <div class="pips">${STATS.map((s,k)=>`<span>${s}</span><span>${pips(c.st?.[k]??0)}</span>`).join('')}</div></div>`};
+const read=()=>({nm:$('nm').value.trim(),sn:$('sn').value.trim(),ro:$('ro').value.trim(),yr:$('yr').value.trim(),ge:+$('ge').value,su:$('su').value,pw:$('pw').value.trim(),ph:$('ph').value.trim(),st:STATS.map((_,k)=>+$('s'+k).value),img:photo});
+const preview=()=>{$('pv').innerHTML=card(read(),-1)};
+const tree=()=>{$('tree').innerHTML=deck.length?GENS.map((g,gi)=>{const cs=deck.map((c,i)=>[c,i]).filter(([c])=>c.ge==gi);return cs.length?`<div class="gen"><h3>${g}</h3><div class="row">${cs.map(([c,i])=>card(c,i)).join('')}</div></div>`:''}).join(''):'<p class="empty">Aucune carte pour l\'instant : crée la première au-dessus.</p>'};
+const fill=i=>{cur=i;const c=i<0?{ge:3,su:'h',st:[3,3,3,3]}:deck[i];
+ ['nm','sn','ro','yr','pw','ph'].forEach(k=>$(k).value=c[k]||'');$('ge').value=c.ge;$('su').value=c.su;STATS.forEach((_,k)=>$('s'+k).value=c.st?.[k]??3);
+ photo=c.img||'';$('pi').value='';$('ok').textContent=i<0?'Ajouter la carte':'Enregistrer';$('dl').hidden=i<0;preview()};
+$('f').addEventListener('input',preview);
+$('pi').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const cv=document.createElement('canvas'),s=Math.min(im.width,im.height);cv.width=cv.height=240;cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);photo=cv.toDataURL('image/jpeg',.8);URL.revokeObjectURL(u);preview()};im.src=u});
+$('f').addEventListener('submit',e=>{e.preventDefault();const c=read();if(!c.nm)return;if(cur<0)deck.push(c);else deck[cur]=c;save();tree();fill(-1);$('ex').hidden=true});
+$('nw').addEventListener('click',()=>fill(-1));
+$('dl').addEventListener('click',()=>{if(cur<0)return;deck.splice(cur,1);save();tree();fill(-1)});
+$('clr').addEventListener('click',e=>{if(e.target.dataset.sure){deck=[];save();tree();fill(-1);e.target.textContent="Vider l'arbre";delete e.target.dataset.sure;$('ex').hidden=true}else{e.target.dataset.sure=1;e.target.textContent='Sûr ? Clique encore pour tout effacer'}});
+const pick=e=>{const c=e.target.closest('#tree .card');if(c){fill(+c.dataset.i);$('f').scrollIntoView({behavior:'smooth',block:'start'})}};
+$('tree').addEventListener('click',pick);$('tree').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}});
+$('ex').hidden=!isSample;tree();fill(-1);
+}
+</script></body></html>
