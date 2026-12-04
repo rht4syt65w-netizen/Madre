@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arbre de Poche</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pratique et joyeux, un kit à emporter chez mamie
+   IDEA: des cartes format carte bancaire qui s'emboîtent comme des dominos : chaque bord dit qui est relié
+   PICTURE: la planche A4 à découper, à taille réelle, avec ses pointillés
+   COLOUR and TYPE: tapis vert feutre, cartes ivoire, rouge, or ; Alfa Slab One + Nunito
+   LAYOUT: mode d'emploi + liste de la famille en haut, planches à imprimer en dessous */
+:root{color-scheme:light dark;--bg:light-dark(#1d5a40,#0f2e21);--felt2:light-dark(#174a35,#0a2219);--card:#fffaf0;--cink:#1b1b1b;--red:#c8102e;--gold:#e0b53f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;background:radial-gradient(ellipse at 30% 0,var(--bg),var(--felt2) 900px) var(--felt2);color:#fff;font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font:400 clamp(32px,6vw,52px)/1.05 'Alfa Slab One',serif;margin:0 0 8px}
+h2{font:400 26px/1.1 'Alfa Slab One',serif;margin:28px 0 8px}
+.lead{max-width:66ch;margin:0;opacity:.92}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px}
+.how div{background:rgba(0,0,0,.22);border:1px solid #ffffff26;border-radius:14px;padding:14px 16px}
+.how b{display:block;font:400 18px 'Alfa Slab One',serif;color:var(--gold);margin-bottom:2px}
+table{width:100%;border-collapse:collapse;background:rgba(0,0,0,.2);border-radius:12px;overflow:hidden}
+th{text-align:left;font-size:13px;padding:8px;opacity:.85}
+td{padding:4px}
+input,select{font:16px Nunito,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid #ffffff40;background:#fffaf0;color:#1b1b1b;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;background:var(--gold);color:#1b1b1b}
+button.ghost{background:transparent;color:#fff;border:1px solid #ffffff80}
+button.x{background:transparent;color:#fff;min-height:44px;width:44px;padding:0;font-size:22px}
+label.chk{display:flex;gap:8px;align-items:center;font-weight:700}label.chk input{width:22px;min-height:22px}
+.note{font-size:13px;opacity:.8}
+/* Planche A4 */
+.sheets{display:grid;gap:24px;margin-top:16px;overflow-x:auto}
+.sheet{width:210mm;min-height:297mm;background:#fff;padding:10mm 15mm;display:grid;grid-template-columns:repeat(2,85mm);grid-auto-rows:54mm;gap:0;align-content:start;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.c{width:85mm;height:54mm;border:1px dashed #9a9a9a;background:var(--card);color:var(--cink);position:relative;font-size:9pt;line-height:1.25;display:grid;grid-template-columns:13mm 1fr;overflow:hidden}
+.c.r{--c:var(--red)}.c{--c:#1b1b1b}
+.side{background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;font:400 15pt 'Alfa Slab One',serif}
+.side small{font:800 6pt Nunito;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em}
+.body{padding:4mm 6mm 3mm 4mm;display:flex;flex-direction:column}
+.nm{font:400 13pt/1.1 'Alfa Slab One',serif;overflow-wrap:anywhere}
+.ro{font-weight:800;color:var(--c);font-size:8pt}
+.ln{border-bottom:1px solid #bbb;min-height:5.2mm;padding-top:1mm;font-size:8.5pt}
+.ln i{color:#777;font-style:normal;font-size:7pt;margin-right:1.5mm}
+.fun{margin-top:auto;font-style:italic;font-size:8pt;color:#444}
+.ed{position:absolute;font:800 6pt Nunito;color:var(--c);background:var(--card);padding:0 1.5mm;letter-spacing:.03em}
+.ed.t{top:0;left:50%;transform:translateX(-50%);border:1px solid var(--c);border-top:0;border-radius:0 0 2mm 2mm}
+.ed.b{bottom:0;left:50%;transform:translateX(-50%);border:1px solid var(--c);border-bottom:0;border-radius:2mm 2mm 0 0}
+.ed.rt{right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;border:1px solid var(--c);border-right:0;border-radius:2mm 0 0 2mm;padding:1.5mm 0}
+/* cartes liens */
+.c.lk{grid-template-columns:1fr;place-items:center;text-align:center;background:#f3ead4}
+.lk .sym{font:400 26pt 'Alfa Slab One',serif;color:var(--red);line-height:1}
+.lk .t{font:800 9pt Nunito}
+.lk .s{font-size:7.5pt;color:#555;padding:0 6mm}
+@media(max-width:600px){.hide-s{display:none}}
+@media print{@page{size:A4;margin:0}html,body{background:#fff}.no-print{display:none!important}.band{padding:0;max-width:none}.sheets{gap:0;margin:0;overflow:visible}.sheet{box-shadow:none;min-height:0;height:296mm;overflow:hidden;break-after:page}.sheet:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="band no-print">
+  <h1>Arbre de Poche</h1>
+  <p class="lead">Un arbre généalogique en cartes au format carte bancaire (85 × 54 mm). Il tient dans un porte-cartes ou une boîte à cartes de visite, et se monte sur n'importe quelle table, dans l'ordre que tu veux.</p>
+  <div class="how">
+    <div><b>1. Remplis</b>Une ligne par personne. Les cases vides donnent des cartes à remplir à la main.</div>
+    <div><b>2. Imprime</b>Ctrl+P (Cmd+P sur Mac), papier A4, « taille réelle » ou « échelle 100 % ». 10 cartes par feuille.</div>
+    <div><b>3. Découpe</b>Suis les pointillés. Papier 200 à 300 g ou plastification pour que ça dure.</div>
+    <div><b>4. Assemble</b>Onglet ▲ vers les parents, ▼ vers les enfants. Pose une carte <b style="display:inline;font:inherit;color:#ffb3bf">♥ Union</b> entre deux conjoints et une carte <b style="display:inline;font:inherit;color:#ffb3bf">↓ Enfants</b> en dessous.</div>
+  </div>
+  <h2>La famille</h2>
+  <div class="scroll"><table id="tb"><thead><tr><th>Prénom Nom</th><th>Rôle</th><th class="hide-s">Naissance (date, lieu)</th><th class="hide-s">Décès</th><th>Génération</th><th>Branche</th><th class="hide-s">Petit détail</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="btns">
+    <button id="add">Ajouter une personne</button>
+    <label class="chk">Cartes vierges <input type="number" id="nb" min="0" max="40" value="4" style="width:80px"></label>
+    <label class="chk"><input type="checkbox" id="lk" checked> Cartes de liens (♥ et ↓)</label>
+    <button class="ghost" id="clr">Tout vider</button>
+  </div>
+  <p class="note" id="ex">Famille d'exemple, à remplacer par la tienne. Tes données restent dans ce navigateur, sur cet appareil.</p>
+  <h2>Les planches à imprimer</h2>
+  <p class="note">Aperçu à taille réelle. Sur téléphone, fais défiler sur le côté.</p>
+</div>
+<div class="band" style="padding-top:0"><div class="sheets" id="sh"></div></div>
+<script>
+{
+const GENS=['Arrière-grands-parents','Grands-parents','Parents','Ma génération','Enfants','Petits-enfants'];
+const RANK=['A','R','D','V','10','7'];
+const SUIT={h:'♥ maman',s:'♠ papa',d:'♦ alliance',c:'♣ ami·e'};
+const SAMPLE=[
+ ['Marcel Dupont','Arrière-grand-père','1921, Limoges','2004',0,'s','Réparait tout avec du fil de fer'],
+ ['Jeanne Martin','Grand-mère','1944, Tulle','',1,'h','Confitures légendaires'],
+ ['Robert Martin','Grand-père','1941, Brive','2015',1,'h','Champion de pétanque'],
+ ['Sylvie Martin','Tante','1968, Brive','',2,'h','Toujours le karaoké'],
+ ['Karim Benali','Oncle par alliance','1970, Lyon','',2,'d','Roi du dessert'],
+ ['Léa Benali','Cousine','1995, Lyon','',3,'h','Connaît tous les secrets']].map(a=>({nm:a[0],ro:a[1],bi:a[2],de:a[3],ge:a[4],su:a[5],fu:a[6]}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let fam;try{fam=JSON.parse(localStorage.getItem('arbrePoche'))}catch(e){}
+const sample=!fam;if(!fam)fam=SAMPLE;
+const save=()=>{try{localStorage.setItem('arbrePoche',JSON.stringify(fam))}catch(e){}};
+const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${k==v?' selected':''}>${l}</option>`).join('');
+const rows=()=>{$('tb').tBodies[0].innerHTML=fam.map((p,i)=>`<tr data-i="${i}">
+ <td><input data-k="nm" value="${esc(p.nm)}" aria-label="Prénom Nom"></td>
+ <td><input data-k="ro" value="${esc(p.ro)}" aria-label="Rôle"></td>
+ <td class="hide-s"><input data-k="bi" value="${esc(p.bi)}" aria-label="Naissance"></td>
+ <td class="hide-s"><input data-k="de" value="${esc(p.de)}" aria-label="Décès"></td>
+ <td><select data-k="ge" aria-label="Génération">${opt(GENS.map((g,k)=>[k,g]),p.ge)}</select></td>
+ <td><select data-k="su" aria-label="Branche">${opt(Object.entries(SUIT),p.su)}</select></td>
+ <td class="hide-s"><input data-k="fu" value="${esc(p.fu)}" aria-label="Petit détail"></td>
+ <td><button class="x" data-del aria-label="Supprimer">×</button></td></tr>`).join('')};
+const person=p=>{const red=p&&(p.su=='h'||p.su=='d');
+ return `<div class="c${red?' r':''}"><div class="side">${p?RANK[p.ge]:''}<span>${p?SUIT[p.su][0]:''}</span><small>${p?esc(GENS[p.ge]):'Génération : ____'}</small></div>
+ <div class="body"><div class="nm">${p?esc(p.nm):'&nbsp;'}</div>${p?`<div class="ro">${esc(p.ro)}</div>`:'<div class="ln"><i>Nom</i></div>'}
+ <div class="ln"><i>Né·e</i>${p?esc(p.bi):''}</div><div class="ln"><i>Décès</i>${p?esc(p.de):''}</div>
+ <div class="fun">${p&&p.fu?'« '+esc(p.fu)+' »':'<div class="ln"><i>Petit détail</i></div>'}</div></div>
+ <span class="ed t">▲ PARENTS</span><span class="ed b">▼ ENFANTS</span><span class="ed rt">CONJOINT ▶</span></div>`};
+const link=(s,t,d)=>`<div class="c lk"><div><div class="sym">${s}</div><div class="t">${t}</div><div class="s">${d}</div></div></div>`;
+const sheets=()=>{const cs=[...fam.filter(p=>p.nm.trim()).sort((a,b)=>a.ge-b.ge).map(person)];
+ for(let i=0;i<(+$('nb').value||0);i++)cs.push(person(null));
+ if($('lk').checked)for(let i=0;i<4;i++)cs.push(link('♥','Union','Entre deux conjoints, date du mariage au dos'),link('↓','Enfants','Sous une union, la flèche montre les enfants'));
+ let h='';for(let i=0;i<cs.length;i+=10)h+=`<div class="sheet">${cs.slice(i,i+10).join('')}</div>`;
+ $('sh').innerHTML=h||'<p>Ajoute une personne ou des cartes vierges.</p>'};
+const all=()=>{rows();sheets()};
+$('tb').addEventListener('input',e=>{const k=e.target.dataset.k,i=+e.target.closest('tr').dataset.i;if(!k)return;fam[i][k]=k=='ge'?+e.target.value:e.target.value;save();sheets();$('ex').hidden=true});
+$('tb').addEventListener('click',e=>{if(e.target.dataset.del===undefined)return;fam.splice(+e.target.closest('tr').dataset.i,1);save();all()});
+$('add').addEventListener('click',()=>{fam.push({nm:'',ro:'',bi:'',de:'',ge:3,su:'h',fu:''});save();rows();const r=$('tb').tBodies[0].lastElementChild;r&&r.querySelector('input').focus()});
+$('nb').addEventListener('input',sheets);$('lk').addEventListener('change',sheets);
+$('clr').addEventListener('click',e=>{if(e.target.dataset.s){fam=[];save();all();e.target.textContent='Tout vider';delete e.target.dataset.s}else{e.target.dataset.s=1;e.target.textContent='Sûr ? Clique encore'}});
+$('ex').hidden=!sample;all();
+}
+</script></body></html>
